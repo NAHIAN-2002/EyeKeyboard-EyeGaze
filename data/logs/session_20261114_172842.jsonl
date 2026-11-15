@@ -1,0 +1,71 @@
+{"event": "session_start", "t": 2558744.531, "label": "", "wall": "2026-11-14 17:28:42", "log_text": false, "input_mode": "dwell", "dwell_s": 1.0, "scan_interval_s": 1.2, "blink_style": "long", "study": 0, "mock": false, "learning": true}
+{"event": "key", "t": 2558753.187, "id": "c110", "action": "char:n", "text_len": 1}
+{"event": "tracking", "t": 2558758.796, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 2558762.609, "enabled": true, "reason": "ok"}
+{"event": "key", "t": 2558766.171, "id": "c122", "action": "char:z", "text_len": 2}
+{"event": "key", "t": 2558785.281, "id": "c113", "action": "char:q", "text_len": 3}
+{"event": "key", "t": 2558787.281, "id": "c115", "action": "char:s", "text_len": 4}
+{"event": "key", "t": 2558788.765, "id": "c114", "action": "char:r", "text_len": 5}
+{"event": "key", "t": 2558791.968, "id": "space", "action": "space", "text_len": 6}
+{"event": "mode", "t": 2558794.187, "mode": "phrases"}
+{"event": "key", "t": 2558794.187, "id": "phrases", "action": "mode:phrases", "text_len": 6}
+{"event": "speak", "t": 2558798.671, "chars": 3, "source": "phrase"}
+{"event": "key", "t": 2558798.671, "id": "p0", "action": "phrase:0", "text_len": 6}
+{"event": "speak", "t": 2558804.578, "chars": 12, "source": "phrase"}
+{"event": "key", "t": 2558804.578, "id": "p6", "action": "phrase:6", "text_len": 6}
+{"event": "speak", "t": 2558808.765, "chars": 12, "source": "repeat"}
+{"event": "key", "t": 2558808.765, "id": "repeat", "action": "repeat", "text_len": 6}
+{"event": "mode", "t": 2558813.078, "mode": "letters"}
+{"event": "key", "t": 2558813.078, "id": "back_kb", "action": "mode:letters", "text_len": 6}
+{"event": "key", "t": 2558815.765, "id": "delword", "action": "delword", "text_len": 0}
+{"event": "key", "t": 2558820.468, "id": "c106", "action": "char:j", "text_len": 1}
+{"event": "key", "t": 2558823.468, "id": "c97", "action": "char:a", "text_len": 2}
+{"event": "key", "t": 2558826.468, "id": "c108", "action": "char:l", "text_len": 3}
+{"event": "speak", "t": 2558830.859, "chars": 3, "source": "typed"}
+{"event": "key", "t": 2558830.859, "id": "speak", "action": "speak", "text_len": 3}
+{"event": "mode", "t": 2558833.359, "mode": "phrases"}
+{"event": "key", "t": 2558833.359, "id": "phrases", "action": "mode:phrases", "text_len": 3}
+{"event": "speak", "t": 2558835.671, "chars": 9, "source": "phrase"}
+{"event": "key", "t": 2558835.671, "id": "p9", "action": "phrase:9", "text_len": 3}
+{"event": "mode", "t": 2558843.062, "mode": "letters"}
+{"event": "key", "t": 2558843.062, "id": "back_kb", "action": "mode:letters", "text_len": 3}
+{"event": "tracking", "t": 2558847.453, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 2558852.265, "enabled": true, "reason": "ok"}
+{"event": "key", "t": 2558999.046, "id": "clear", "action": "clear", "text_len": 0}
+{"event": "key", "t": 2559002.031, "id": "c104", "action": "char:h", "text_len": 1}
+{"event": "key", "t": 2559014.734, "id": "c112", "action": "char:p", "text_len": 2}
+{"event": "key", "t": 2559018.625, "id": "space", "action": "space", "text_len": 3}
+{"event": "key", "t": 2559025.421, "id": "c116", "action": "char:t", "text_len": 4}
+{"event": "key", "t": 2559028.234, "id": "c104", "action": "char:h", "text_len": 5}
+{"event": "tracking", "t": 2559037.125, "enabled": false, "reason": "head_turned"}
+{"event": "tracking", "t": 2559039.031, "enabled": true, "reason": "ok"}
+{"event": "key", "t": 2559045.828, "id": "c101", "action": "char:e", "text_len": 6}
+{"event": "key", "t": 2559047.921, "id": "c114", "action": "char:r", "text_len": 7}
+{"event": "key", "t": 2559050.421, "id": "c101", "action": "char:e", "text_len": 8}
+{"event": "speak", "t": 2559054.015, "chars": 8, "source": "typed"}
+{"event": "key", "t": 2559054.015, "id": "speak", "action": "speak", "text_len": 8}
+{"event": "mode", "t": 2559056.234, "mode": "phrases"}
+{"event": "key", "t": 2559056.234, "id": "phrases", "action": "mode:phrases", "text_len": 8}
+{"event": "key", "t": 2559059.125, "id": "next", "action": "page:+1", "text_len": 8}
+{"event": "speak", "t": 2559061.421, "chars": 7, "source": "phrase"}
+{"event": "key", "t": 2559061.421, "id": "p2", "action": "phrase:14", "text_len": 8}
+{"event": "speak", "t": 2559066.125, "chars": 25, "source": "phrase"}
+{"event": "key", "t": 2559066.125, "id": "p0", "action": "phrase:12", "text_len": 8}
+{"event": "mode", "t": 2559077.031, "mode": "voices"}
+{"event": "key", "t": 2559077.031, "id": "voice", "action": "mode:voices", "text_len": 8}
+{"event": "voice", "t": 2559079.921, "id": "sys:HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Speech\\Voices\\Tokens\\TTS_MS_EN-GB_HAZEL_11.0"}
+{"event": "key", "t": 2559079.921, "id": "v0", "action": "voice:0", "text_len": 8}
+{"event": "voice", "t": 2559083.218, "id": "sys:HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Speech\\Voices\\Tokens\\TTS_MS_EN-US_ZIRA_11.0"}
+{"event": "key", "t": 2559083.218, "id": "v1", "action": "voice:1", "text_len": 8}
+{"event": "tracking", "t": 2559105.718, "enabled": false, "reason": "eyes_closed"}
+{"event": "tracking", "t": 2559107.625, "enabled": true, "reason": "ok"}
+{"event": "mode", "t": 2559115.109, "mode": "phrases"}
+{"event": "key", "t": 2559115.109, "id": "back_ph", "action": "mode:phrases", "text_len": 8}
+{"event": "rest", "t": 2559120.421}
+{"event": "key", "t": 2559120.421, "id": "rest", "action": "rest", "text_len": 8}
+{"event": "tracking", "t": 2559123.515, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 2559125.5, "enabled": true, "reason": "ok"}
+{"event": "wake", "t": 2559129.5}
+{"event": "key", "t": 2559129.5, "id": "wake", "action": "wake", "text_len": 8}
+{"event": "key", "t": 2559134.703, "id": "clear", "action": "clear", "text_len": 0}
+{"event": "session_end", "t": 2559137.125}

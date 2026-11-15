@@ -1,0 +1,10 @@
+# OPTIONAL: cloned voices (Coqui XTTS-v2). Install into the SAME environment as the keyboard:
+#     pip install -r requirements-voice.txt
+# Then run once:  python voice_tool.py setup-clone     (accepts the licence, downloads the ~1.8 GB model; needs internet)
+#
+# The first two lines keep MediaPipe (the gaze tracker) working: it needs numpy 1.x and protobuf 4.x.
+numpy>=1.26,<2
+protobuf>=4.25.3,<5
+coqui-tts[cpu]>=0.24     # includes PyTorch + torchaudio: a very large download (several GB on Linux)
+sounddevice>=0.4.6       # Linux: sudo apt install libportaudio2
+soundfile>=0.12          # reads mp3/ogg/flac recordings (or install ffmpeg)

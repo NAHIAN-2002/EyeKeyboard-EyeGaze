@@ -1,0 +1,7 @@
+# Use Python 3.10 - 3.12 (mediapipe 0.10.21 has no wheels for 3.13+; coqui-tts below needs 3.10+).
+# This mediapipe version bundles the face-mesh model, so gaze tracking works fully offline.
+mediapipe==0.10.21
+numpy>=1.26,<2
+pyttsx3>=2.90          # system voices (offline). Linux also needs: sudo apt install espeak-ng
+pytest>=7
+wordfreq>=3.0          # optional but recommended: base vocabulary for suggestions (works without it)
