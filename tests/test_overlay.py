@@ -130,3 +130,11 @@ def test_window_position_beside_a_windowed_keyboard_or_top_right_when_fullscreen
     assert full._position() == (1920 - 480 - 20, 20)                       # fullscreen: top-right, kept on top
     small = CameraView(GazeConfig(screen_width=1280, screen_height=720), monitor=(1366, 768))
     assert small._position() == (1366 - 480 - 20, 20)                      # no room beside it: top-right corner
+
+
+def test_wide_camera_pictures_are_not_squashed():
+    view = CameraView(CFG, size=(480, 360))
+    wide = np.full((720, 1280, 3), 128, np.uint8)
+    img = view.render(wide, None, None)
+    assert img.shape == (270, 480, 3)                                      # 16:9 stays 16:9
+    assert view.render(frame(), None, None).shape == (360, 480, 3)          # 4:3 stays 4:3

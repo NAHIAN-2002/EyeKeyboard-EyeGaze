@@ -16,6 +16,19 @@ evaluation logging (WPM, error rate, keystrokes saved). No other extras.
 - [x] 5. inputs/    blink detector (long / double), row-column scanner (auto + step), switch input, confirm-for-safety keys, mode switching (`m`, SCAN/GAZE key, double-press)
 - [x] 6. evaluation/ event log (no typed text by default), metrics (WPM, KSPC/KSR, correction rate, gaze availability), copy-typing study with MSD error rate, `eval_tool.py`; launchers `start.sh`/`start.bat`; clean-install check; README + HARDWARE_TEST_CHECKLIST.md
 
+## v1.2 changes (after the user's real-webcam test: shaky pointer, keys too small, 40-point calibration worse than 9, top of screen inaccurate)
+- Calibration back to the simple 'classic' model (quadratic on iris position + head features, now with scale floors on the head columns so a small head
+  shift after calibration cannot move the pointer). Default 12 dots (3x3 + an upper row at y=0.27), `--calib 9` = old 9 dots, 20/30 optional.
+  The dense 40-dot + auto-model design is kept only as `--calib-model auto` (it looked better only in my simulation, not on real eyes).
+- The ACCURACY TEST now corrects drift: 9 check dots measure the remaining error; a Correction (offset / per-axis gain / vertical quadratic) is chosen by
+  leave-one-dot-out CV and applied only if it helps by >=8%. Key `a` re-runs it any time (no recalibration). Calibration file format v3.
+- Pointer: new GazeStabilizer (median-of-N spike rejection + retuned One-Euro + fixation hold with easing), 5 levels, default 2; `[` `]` change it live;
+  half-closed eyes no longer move the pointer; camera default 1280x720 (sharper iris). Simulation: wobble 39 px -> 12 px (level 2) / 5 px (level 3),
+  single-bad-frame error 392 -> 46 px, lag 0.04 -> 0.16 s. REAL-WORLD effect still unverified.
+- Keys: size presets normal/large(default)/xlarge (+21% / +38% key area at the same screen size), nearest-key snapping, bigger hover stickiness; `k` cycles,
+  settings persisted in data/user_settings.json. Windowed mode (1280x720) keys are ~1/3 smaller than fullscreen on 1080p.
+- Next idea if keys are still too small: a 7-column alphabetical layout or a two-sided QWERTY (fewer, wider keys).
+
 ## v1.1 changes (after the user's first Windows run)
 - Speech: each utterance now runs in a fresh worker process (`speech/say_worker.py`, `speech/system_tts.py`); fixes silence after the first sentence
   and slow stop on Windows (one reused pyttsx3 engine in a thread is unreliable). Warm spare worker keeps latency low. Errors logged to data/speech_errors.log.

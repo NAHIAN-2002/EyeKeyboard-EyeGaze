@@ -42,7 +42,7 @@ class DwellSelector:
         active = layout.get(self.active_id) if self.active_id else None
         if self.active_id and active is None:              # layout changed under us
             self._switch(None)
-        k = layout.hit(x, y, self.cfg.hover_inflate, prefer=active)
+        k = layout.hit(x, y, self.cfg.hover_inflate, prefer=active, snap=getattr(self.cfg, 'snap', 0.0))
 
         if active is not None and k is not None and k.id == active.id:
             self._off = 0.0

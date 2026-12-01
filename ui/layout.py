@@ -2,10 +2,20 @@
 import math
 from dataclasses import dataclass, field
 
-TEXT_RECT = (0.02, 0.012, 0.98, 0.135)
-SUG_RECT = (0.02, 0.148, 0.98, 0.25)
-KB_RECT = (0.02, 0.265, 0.98, 0.80)
-CTRL_RECT = (0.02, 0.815, 0.98, 0.985)
+import numpy as np
+
+# Screen layout presets (fractions of the screen). 'large' is the default; 'xlarge' trades the text area and the
+# number of suggestion slots for even bigger keys. Rows are TALLER than wide on purpose: vertical gaze error is the
+# larger one with a webcam.
+GEOMETRY = {
+    "normal": dict(text=(0.02, 0.012, 0.98, 0.135), sug=(0.02, 0.148, 0.98, 0.25), kb=(0.02, 0.265, 0.98, 0.80),
+                   ctrl=(0.02, 0.815, 0.98, 0.985), sug_slots=5, lines=2, gap=0.006),
+    "large": dict(text=(0.015, 0.010, 0.985, 0.095), sug=(0.015, 0.105, 0.985, 0.185), kb=(0.015, 0.198, 0.985, 0.835),
+                  ctrl=(0.015, 0.850, 0.985, 0.990), sug_slots=5, lines=2, gap=0.005),
+    "xlarge": dict(text=(0.010, 0.008, 0.990, 0.080), sug=(0.010, 0.090, 0.990, 0.158), kb=(0.010, 0.170, 0.990, 0.858),
+                   ctrl=(0.010, 0.870, 0.990, 0.992), sug_slots=3, lines=1, gap=0.004),
+}
+KEY_SIZES = tuple(GEOMETRY)
 
 LETTER_ROWS = ("qwertyuiop", "asdfghjkl", "zxcvbnm,.?")
 SYMBOL_ROWS = ("1234567890", ".,?!'\"-:;", "()/@#&+=%*")
@@ -51,21 +61,31 @@ class LayoutContext:
 
 
 class Layout:
-    def __init__(self, mode, keys, text_rect, decor=(), info="", sig=""):
-        self.mode, self.keys, self.text_rect = mode, list(keys), text_rect
+    def __init__(self, mode, keys, text_rect, decor=(), info="", sig="", text_lines=2):
+        self.mode, self.keys, self.text_rect, self.text_lines = mode, list(keys), text_rect, text_lines
         self.decor, self.info, self.sig = list(decor), info, sig
         self._by_id = {k.id: k for k in self.keys}
 
     def get(self, key_id):
         return self._by_id.get(key_id)
 
-    def hit(self, x, y, inflate=0.0, prefer=None):
-        """Key under (x, y). `prefer` (the key being dwelled on) gets a larger hit-box."""
+    def hit(self, x, y, inflate=0.0, prefer=None, snap=0.0):
+        """Key under (x, y). `prefer` (the key being dwelled on) gets a larger hit-box; with `snap` > 0 a point in
+        a gap or just outside the keys counts for the nearest key (within snap x the key's shorter side)."""
         if prefer is not None and prefer.contains(x, y, inflate):
             return prefer
         for k in self.keys:
             if k.contains(x, y):
                 return k
+        if snap > 0 and self.keys:
+            best, best_d = None, None
+            for k in self.keys:
+                x0, y0, x1, y1 = k.rect
+                d = float(np.hypot(max(x0 - x, 0, x - x1), max(y0 - y, 0, y - y1)))
+                if best_d is None or d < best_d:
+                    best, best_d = k, d
+            if best_d <= snap * min(best.rect[2] - best.rect[0], best.rect[3] - best.rect[1]):
+                return best
         return None
 
 
@@ -98,13 +118,14 @@ def page_count(n_items, per_page=PHRASES_PER_PAGE):
 
 
 def build_layout(W, H, ctx, sig=""):
-    gap = max(2, int(0.006 * W))
     ui = ctx.ui
-    text_rect = _px(TEXT_RECT, W, H)
+    geo = GEOMETRY.get(getattr(ui, "key_size", "large"), GEOMETRY["large"])
+    gap = max(2, int(geo["gap"] * W))
+    text_rect = _px(geo["text"], W, H)
     keys, decor, info = [], [], ""
 
     def control_bar(spec):
-        rects = _split_h(_px(CTRL_RECT, W, H), [s[0] for s in spec], gap)
+        rects = _split_h(_px(geo["ctrl"], W, H), [s[0] for s in spec], gap)
         for r, (_, key) in zip(rects, spec):
             if key is None:
                 decor.append(r)
@@ -118,7 +139,8 @@ def build_layout(W, H, ctx, sig=""):
         info = ("Click (blink or switch) when the key you want is lit..." if ctx.input_mode == "scan"
                 else "Look at a key to type...")
         # suggestion slots
-        for i, r in enumerate(_split_h(_px(SUG_RECT, W, H), [1] * ui.suggestions, gap)):
+        n_slots = min(ui.suggestions, geo["sug_slots"])
+        for i, r in enumerate(_split_h(_px(geo["sug"], W, H), [1] * n_slots, gap)):
             text = ctx.suggestions[i] if i < len(ctx.suggestions) else ""
             if text:
                 keys.append(Key(id=f"s{i}", label=text, action=f"suggest:{i}", rect=r, style="suggest"))
@@ -126,7 +148,7 @@ def build_layout(W, H, ctx, sig=""):
                 decor.append(r)
         # typing rows
         rows = LETTER_ROWS if ctx.mode == "letters" else SYMBOL_ROWS
-        row_rects = _split_v(_px(KB_RECT, W, H), 4, gap)
+        row_rects = _split_v(_px(geo["kb"], W, H), 4, gap)
         for ri in range(3):
             chars = list(rows[ri]) + (["<back>"] if ri == 1 else [])
             for r, ch in zip(_split_h(row_rects[ri], [1] * len(chars), gap), chars):
@@ -154,7 +176,7 @@ def build_layout(W, H, ctx, sig=""):
         pages = page_count(len(ctx.phrases))
         page = min(max(ctx.page, 0), pages - 1)
         info = f"Quick phrases - look at one to speak it  (page {page + 1}/{pages})"
-        grid = _split_v(_px(KB_RECT, W, H), PHRASE_ROWS, gap)
+        grid = _split_v(_px(geo["kb"], W, H), PHRASE_ROWS, gap)
         cells = [c for row in grid for c in _split_h(row, [1] * PHRASE_COLS, gap)]
         for slot, r in enumerate(cells):
             idx = page * PHRASES_PER_PAGE + slot
@@ -178,7 +200,7 @@ def build_layout(W, H, ctx, sig=""):
         pages = page_count(len(ctx.voices), VOICES_PER_PAGE)
         page = min(max(ctx.page, 0), pages - 1)
         info = f"Choose a voice (page {page + 1}/{pages})   speed {ctx.rate_wpm} wpm"
-        grid = _split_v(_px(KB_RECT, W, H), VOICE_ROWS, gap)
+        grid = _split_v(_px(geo["kb"], W, H), VOICE_ROWS, gap)
         cells = [c for row in grid for c in _split_h(row, [1] * VOICE_COLS, gap)]
         for slot, r in enumerate(cells):
             idx = page * VOICES_PER_PAGE + slot
@@ -211,4 +233,4 @@ def build_layout(W, H, ctx, sig=""):
                         style="go"))
     else:
         raise ValueError(f"unknown mode {ctx.mode}")
-    return Layout(ctx.mode, keys, text_rect, decor, info, sig)
+    return Layout(ctx.mode, keys, text_rect, decor, info, sig, text_lines=geo["lines"])

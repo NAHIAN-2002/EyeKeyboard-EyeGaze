@@ -1,0 +1,55 @@
+{"event": "session_start", "t": 662301.984, "label": "", "wall": "2026-11-23 17:24:35", "log_text": false, "input_mode": "dwell", "dwell_s": 1.0, "scan_interval_s": 1.2, "blink_style": "long", "study": 0, "mock": false, "learning": true}
+{"event": "tracking", "t": 662302.687, "enabled": false, "reason": "head_turned"}
+{"event": "tracking", "t": 662305.187, "enabled": true, "reason": "ok"}
+{"event": "tracking", "t": 662309.671, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 662310.984, "enabled": true, "reason": "ok"}
+{"event": "key", "t": 662316.687, "id": "back", "action": "back", "text_len": 0}
+{"event": "tracking", "t": 662318.078, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 662321.671, "enabled": true, "reason": "ok"}
+{"event": "key", "t": 662326.171, "id": "back", "action": "back", "text_len": 0}
+{"event": "tracking", "t": 662326.484, "enabled": false, "reason": "eyes_closed"}
+{"event": "tracking", "t": 662330.39, "enabled": true, "reason": "ok"}
+{"event": "tracking", "t": 662331.984, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 662340.984, "enabled": true, "reason": "ok"}
+{"event": "tracking", "t": 662346.281, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 662403.078, "enabled": true, "reason": "ok"}
+{"event": "key", "t": 662408.953, "id": "c113", "action": "char:q", "text_len": 1}
+{"event": "key", "t": 662410.468, "id": "c97", "action": "char:a", "text_len": 2}
+{"event": "key", "t": 662412.781, "id": "c110", "action": "char:n", "text_len": 3}
+{"event": "key", "t": 662414.875, "id": "c97", "action": "char:a", "text_len": 4}
+{"event": "key", "t": 662420.562, "id": "c109", "action": "char:m", "text_len": 5}
+{"event": "key", "t": 662422.968, "id": "c107", "action": "char:k", "text_len": 6}
+{"event": "key", "t": 662424.656, "id": "c105", "action": "char:i", "text_len": 7}
+{"event": "key", "t": 662429.765, "id": "delword", "action": "delword", "text_len": 0}
+{"event": "tracking", "t": 662432.875, "enabled": false, "reason": "head_turned"}
+{"event": "tracking", "t": 662434.562, "enabled": true, "reason": "ok"}
+{"event": "key", "t": 662436.875, "id": "c97", "action": "char:a", "text_len": 1}
+{"event": "key", "t": 662439.062, "id": "c98", "action": "char:b", "text_len": 2}
+{"event": "key", "t": 662443.375, "id": "back", "action": "back", "text_len": 1}
+{"event": "key", "t": 662444.078, "id": "back", "action": "back", "text_len": 0}
+{"event": "key", "t": 662447.171, "id": "c110", "action": "char:n", "text_len": 1}
+{"event": "tracking", "t": 662450.578, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 662452.765, "enabled": true, "reason": "ok"}
+{"event": "key", "t": 662456.171, "id": "c100", "action": "char:d", "text_len": 2}
+{"event": "key", "t": 662458.671, "id": "c108", "action": "char:l", "text_len": 3}
+{"event": "key", "t": 662463.062, "id": "back", "action": "back", "text_len": 2}
+{"event": "key", "t": 662463.75, "id": "back", "action": "back", "text_len": 1}
+{"event": "tracking", "t": 662467.062, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 662471.468, "enabled": true, "reason": "ok"}
+{"event": "key", "t": 662473.968, "id": "c112", "action": "char:p", "text_len": 2}
+{"event": "tracking", "t": 662479.468, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 662487.375, "enabled": true, "reason": "ok"}
+{"event": "key", "t": 662488.453, "id": "back", "action": "back", "text_len": 1}
+{"event": "tracking", "t": 662491.562, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 662493.453, "enabled": true, "reason": "ok"}
+{"event": "key", "t": 662495.859, "id": "back", "action": "back", "text_len": 0}
+{"event": "key", "t": 662496.546, "id": "back", "action": "back", "text_len": 0}
+{"event": "tracking", "t": 662562.234, "enabled": false, "reason": "head_turned"}
+{"event": "tracking", "t": 662565.546, "enabled": true, "reason": "ok"}
+{"event": "tracking", "t": 662567.953, "enabled": false, "reason": "head_turned"}
+{"event": "tracking", "t": 662569.828, "enabled": true, "reason": "ok"}
+{"event": "tracking", "t": 662573.734, "enabled": false, "reason": "head_turned"}
+{"event": "tracking", "t": 662575.546, "enabled": true, "reason": "ok"}
+{"event": "key", "t": 662576.625, "id": "c115", "action": "char:s", "text_len": 1}
+{"event": "key", "t": 662578.328, "id": "c122", "action": "char:z", "text_len": 2}
+{"event": "session_end", "t": 662581.281}

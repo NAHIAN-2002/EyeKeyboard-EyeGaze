@@ -1,234 +1,148 @@
 # EyeKeyboard
 
-**Type and speak with your eyes, using only an ordinary webcam.**
-EyeKeyboard is a free, offline, open-source eye-gaze typing and speech system for people who cannot use their hands or
-speak. It runs in Python, needs no special hardware, and keeps every word and every camera frame on your own computer.
+Type and speak with your eyes. A Python program that turns an ordinary webcam into an eye-controlled keyboard
+for people who cannot use their hands. It works fully offline and keeps everything on your computer.
 
-![Python](https://img.shields.io/badge/python-3.10%20%E2%80%93%203.12-blue)
-![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)
-![Tests](https://img.shields.io/badge/tests-137-brightgreen)
-![Status](https://img.shields.io/badge/status-alpha-orange)
-
-> **Project status: alpha.** All parts are implemented and covered by 137 automated tests (simulated eyes, fake cameras
-> and fake speech engines). It has **not yet been validated with real users or across webcams and sound cards**, so please
-> test it carefully before relying on it. It is not a medical device, and its SOS button only sounds an alarm on the
-> computer; it does not contact anyone. See [`HARDWARE_TEST_CHECKLIST.md`](HARDWARE_TEST_CHECKLIST.md).
-
-| Typing | Quick phrases and voices | Scanning fallback |
-|:---:|:---:|:---:|
-| ![Typing screen](docs/images/keyboard.png) | ![Quick phrases](docs/images/phrases.png) | ![Scanning mode](docs/images/scanning.png) |
-
-*Screens rendered by the built-in interface. The amber ring is the dwell progress; in scanning mode the lit row and key follow the scan.*
-
-## Features
-
-**Eye tracking**
-- Webcam gaze tracking with MediaPipe face-mesh iris landmarks, nine gaze features and a per-user calibrated regression model
-- Guided calibration: about 30 dots (denser at the top of the screen, where gaze is hardest to measure) plus 10 accuracy-check dots; the model picks its own complexity by cross-validation and reports **measured accuracy per screen region**
-- One-Euro smoothing, blink hold, one-key drift correction
-- Separate **camera window** that shows what the tracker sees (eye and iris overlay, status, positioning hints, mini gaze map)
-- Automatic pause when the face is lost, the eyes stay closed, the gaze leaves the screen or the head turns away
-
-**Typing and speech**
-- Large-key dwell keyboard (QWERTY and symbols) with progress ring, hold-to-repeat delete, undo, clear and auto-capitalisation
-- Text-to-speech with **Speak / Stop / Repeat**, 16 editable quick phrases, a voice picker and speed control
-- Optional **voice cloning from old recordings** (local, with a recorded consent confirmation)
-- **Word and sentence prediction that learns**: personal n-gram model with recency decay and time-of-day weighting; it never learns numbers, e-mail addresses, links or password-like text
-
-**When tracking is unreliable**
-- **Scanning fallback**: row-column scanning driven by one deliberate blink or an external switch (Space / Enter), including step scanning for two switches
-- Safety keys (SOS, CLEAR, REST, WAKE) need a second click to confirm in scanning mode; **rest mode**; **SOS alarm** that needs a deliberate look
-
-**Privacy and evaluation**
-- Fully offline after installation; camera frames are never saved
-- Session logging without typed text, metrics (WPM, keystrokes per character, keystroke saving, correction rate, gaze availability) and a **copy-typing study mode** that measures error rate
-
-## How it works
-
-```mermaid
-flowchart LR
-  CAM[Webcam] --> LM[MediaPipe face mesh<br/>+ iris landmarks]
-  LM --> FE[Gaze features] --> CAL[Calibrated regression<br/>+ smoothing]
-  CAL --> PM[Presence monitor<br/>pause when looking away]
-  PM --> DW[Dwell selection]
-  LM --> BL[Blink detector] --> SC[Scanner]
-  SW[Switch: Space / Enter] --> SC
-  DW --> APP[Keyboard app]
-  SC --> APP
-  APP --> PRED[Word and sentence<br/>prediction]
-  APP --> TTS[Speech: system voices<br/>or cloned voice]
-  APP --> LOG[Event log and metrics]
-```
+**Status: version 1.2 - all six modules are built and automatically tested (180+ tests), but it has not yet been
+tried by me on a real webcam, sound card or user.** Please work through `HARDWARE_TEST_CHECKLIST.md`.
 
 ## Quick start
+Needs Python 3.10, 3.11 or 3.12 (MediaPipe has no build for 3.13+), a webcam, and internet for the first install.
 
-You need **Python 3.10, 3.11 or 3.12** (MediaPipe has no build for 3.13 or newer), a webcam, and internet for the first install.
+**Windows:** unzip the folder (somewhere short such as `C:\EyeKeyboard`), then double-click
+* `run_mock.bat` - try it with the mouse acting as the eyes (no webcam needed),
+* `start.bat` - real eye tracking (calibration runs on first start),
+* `check_setup.bat` - checks Python, packages, camera, face tracking and speech and writes `setup_report.txt`
+  (run this first if anything does not work, and send the report to whoever is helping you).
 
-**Windows** — download or clone the repository, then double-click:
+**Linux / macOS:** `./start.sh --mock` (or `bash start.sh --mock`), then `./start.sh`.
 
-| File | What it does |
-|---|---|
-| `run_mock.bat` | Try it with the mouse acting as the eyes (no webcam needed) |
-| `start.bat` | Real eye tracking (calibrates on first start) |
-| `check_setup.bat` | Checks Python, packages, camera, face tracking and speech; writes `setup_report.txt` |
-
-**Linux / macOS**
-
-```bash
-./start.sh --mock     # mouse as the eyes (or: bash start.sh --mock)
-./start.sh            # real eye tracking
-```
-
-The launchers create a private `.venv` and install `requirements.txt` the first time (several minutes). Options go after the
-command, e.g. `start.bat --windowed --camera 1`. Linux also needs `sudo apt install espeak-ng` for speech.
-
-**Manual install**
-
-```bash
-python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python keyboard_app.py --mock      # or without --mock for real gaze
-```
+The launcher creates its own Python environment and installs the requirements the first time (several minutes).
+Options go after the name, e.g. `start.bat --windowed --camera 1`. Manual setup: `python -m venv .venv`, activate it,
+`pip install -r requirements.txt`, `python keyboard_app.py`. Linux also needs `sudo apt install espeak-ng` for speech.
 
 ## Using it
+**Gaze mode (default).** Look at a key for about one second and a ring fills; when it completes the key is
+pressed. Look away to re-arm it. If the dot drifts later, press `d` (look at the centre dot).
 
-**Gaze mode.** Look at a key for about one second; a ring fills and the key is pressed. Look away to re-arm it.
+**Calibration (first start, or `c`).** A "get ready" screen checks your position (distance, light, face centred) and starts
+by itself after 4 s of good positioning (or press Space). Then **12 calibration dots** (the classic 3x3 grid plus one extra
+row in the upper part of the screen, where gaze is hardest to measure) and **9 accuracy-check dots** appear, about a minute
+in all. The accuracy check is not just a test: it measures the error left after calibration (drift since you calibrated,
+and the typical compression near the top of the screen) and fits a small **correction** (a shift, a per-axis scale, or a
+vertical curve) that is applied only if it helps in a cross-validated test. At the end you see the error before and after, per
+screen region. Shorter: `--calib 9` (the classic 9 dots) or `--quick-calib` (9 dots, no accuracy check); more: `--calib 20` / `30`.
 
-**Calibration** (first start, or press `c`). A "get ready" screen checks your distance, light and face position and starts
-after 4 seconds of good positioning (or press Space). Look at each dot with your head still; the whole run takes about
-two minutes. At the end the **measured accuracy** is shown for the top, bottom, left, right and centre of the screen.
-Use `--quick-calib` for a 9-dot version or `--grid 7x5` for even more dots.
+**Accuracy re-check (`a`).** If the pointer drifts later (you moved, or the top of the screen is off), press `a`: look at 9
+dots for about 20 seconds and the correction is rebuilt, without recalibrating. `d` is the quicker one-dot version.
 
-**On screen:** the text, five suggestion slots, the keyboard, then SPEAK (turns into STOP while speaking), PHRASES, CLEAR, UNDO,
-REST and SOS. The PHRASES panel also holds REPEAT, VOICE (voice and speed) and SCAN / GAZE (switch input mode).
+**Steadier pointer (`[` and `]`).** The pointer is smoothed in three steps: bad frames are rejected, noise is filtered, and
+the pointer is held still while you look at one spot and released as soon as your gaze really moves. Level 2 (default) is
+smooth and responsive; `]` = steadier (levels 3-5), `[` = more direct (level 1). Your choice is remembered
+(`data/user_settings.json`, or `--smooth N`). A sharper camera picture also reduces jitter: the default is 1280x720
+(`--resolution 640x480` if your computer is slow).
 
-**Scanning mode.** Rows light up one after another; click to pick a row, click again for the key. A click is a deliberate blink
-(hold it about 0.5–1 s; natural blinks are ignored) or the switch. Start with `--input scan`, or switch on screen, with `m`, or
-by pressing Space twice quickly in gaze mode.
+**Key size (`k`).** Keys come in three sizes: `normal`, `large` (default) and `xlarge`; `k` cycles through them (or `--keys xlarge`).
+Use the fullscreen mode for real use: `--windowed` is 1280x720 and the keys are about a third smaller than on a full HD screen.
+A gaze point in a gap between keys, or just outside the keys, counts for the nearest key.
 
-**Keyboard controls**
+**Camera window.** A second window shows what the tracker sees: the camera picture with eye outlines, iris circles, eye
+openness, head turn, whether input is active or paused, positioning hints ("Move closer", "Too dark"...) and a mini screen
+map with your predicted gaze point (and the target dot while calibrating). It stays on top of the keyboard; press `v` to
+hide / show it, or start with `--no-camera-window`.
 
-| Key | Action |
-|---|---|
-| Space / Enter | The switch ("select") |
-| `n` / Tab | "Next" (step scanning, with `--scan-step`) |
-| `m` | Switch between gaze and scanning |
-| `c` / `d` | Recalibrate / drift correction (look at the centre dot) |
-| `v` | Show or hide the camera window |
-| `r` | Rest / wake |
-| `+` / `-` | Slower / faster (dwell time, or scan step in scanning mode) |
-| `q` / Esc | Quit |
-| `o` / `b` | Mock mode only: simulate looking away / a deliberate blink |
+**On screen:** the typed text, five suggestion slots, a QWERTY keyboard (123 for symbols), then
+SPEAK (becomes STOP while speaking), PHRASES, CLEAR, UNDO, REST and SOS. DEL repeats while you keep looking at it.
+* **PHRASES:** 16 quick phrases that are spoken at once (edit them in `data/phrases.json`), REPEAT, VOICE
+  (choose a voice, SLOWER / FASTER) and SCAN / GAZE (change input mode).
+* **Suggestions:** completions, next words and whole sentences that learn what you say (see Privacy).
+* **Safety:** input pauses automatically when your face is not visible, your eyes stay closed over a second,
+  you look away from the screen, or you turn your head. It resumes after 0.8 s of steady gaze.
+  REST dims the screen (wake: look at WAKE for 3 s). SOS sounds an alarm after a 2.5 s look; cancel it by
+  looking at CANCEL ALARM for 2 s. SOS and REST are reachable everywhere.
 
-Useful options: `--dwell 1.3`, `--scan-interval 1.5`, `--auto-rest 120`, `--windowed`, `--silent` (print speech instead of
-speaking), `--no-camera-window`, `--no-learning`, `--no-log`, `--help`.
+**Scanning fallback (when gaze is unreliable).** Rows light up one after another; click to pick a row, click again
+for the key. The click is a deliberate blink (hold 0.5-1 s; `--blink-style double` = two quick blinks) or a switch
+(any device that sends Space or Enter). SOS, CLEAR, REST and WAKE need a second click to confirm. Start with
+`--input scan`, or switch on screen (PHRASES > SCAN / GAZE), with `m`, or by pressing Space twice in gaze mode.
+`--scan-step` = step scanning with two switches (`n` moves, Space selects).
+
+**Caregiver keys (physical keyboard):** `q`/Esc quit, `c` recalibrate, `d` drift fix, `r` rest/wake,
+`a` accuracy re-check, `k` key size, `[` `]` pointer smoothing,
+`m` gaze/scan, `v` camera window, `+`/`-` slower/faster (dwell time, or scan step in scan mode), Space/Enter = switch, `n`/Tab = next.
+Mock mode only: `o` simulate looking away, `b` simulate a blink.
+
+Useful options: `--dwell 1.3`, `--keys xlarge`, `--smooth 3`, `--calib 9|12|20|30`, `--resolution 640x480`, `--scan-interval 1.5`,
+`--auto-rest 120`, `--windowed`, `--silent` (print speech instead of speaking), `--help` for the rest.
 
 ## Voices
-
-System voices work out of the box (Windows SAPI5, macOS, Linux eSpeak). Each sentence is spoken by its own short-lived
-process, which keeps speech reliable and lets STOP end it instantly. Check them with:
-
+System voices work out of the box. Check them with `python voice_tool.py list` / `say "Hello"`.
+**Cloned voice from old recordings** (optional; own voice or with the owner's permission):
 ```bash
-python voice_tool.py list
-python voice_tool.py say "Hello"
-```
-
-**Cloned voice from old recordings** (optional; only your own voice or with the owner's permission):
-
-```bash
-pip install -r requirements-voice.txt          # PyTorch + Coqui XTTS-v2: a large download
-python voice_tool.py setup-clone               # accept the model licence, one-time ~1.8 GB download
+pip install -r requirements-voice.txt          # PyTorch + Coqui XTTS-v2: several GB
+python voice_tool.py setup-clone               # accept the model licence; downloads ~1.8 GB once
 python voice_tool.py clone --name "My voice" --audio old1.mp3 old2.wav --language en
 ```
+Restart the keyboard and pick it under PHRASES > VOICE. Use clean recordings of one speaker (no music or other voices),
+10-30 s in total (6 s minimum). Generation happens on your computer: a few seconds per sentence on a CPU, so quick
+phrases are pre-generated in the background. `python voice_tool.py delete <id>` removes a voice and its recordings.
+XTTS-v2 supports en, es, fr, de, it, pt, pl, tr, ru, nl, cs, ar, zh-cn, ja, hu, ko, hi (**not Bangla**) and is licensed
+for non-commercial use only.
 
-Restart the keyboard and choose the voice under **PHRASES > VOICE**. Use clean recordings of one speaker, 10–30 seconds in
-total (6 seconds minimum). Quick phrases are pre-generated in the background; typed sentences are never saved to disk.
-XTTS-v2 supports en, es, fr, de, it, pt, pl, tr, ru, nl, cs, ar, zh-cn, ja, hu, ko and hi (**not Bangla**) and is licensed
-for **non-commercial use only**.
+## Suggestions that learn - and your privacy
+Suggestions start from common English plus everyday-needs words (water, toilet, nurse...) and adapt: frequent words and
+sentences rise, old habits fade (45-day half-life), time of day matters, and a sentence said a few times appears after
+two letters. Manage them with `python prediction_tool.py` (`stats`, `train messages.txt`, `forget WORD`, `reset`,
+`simulate`). Numbers, e-mail addresses, links and password-like text are never learned.
 
-## Suggestions and your data
-
-Suggestions start from common English plus everyday-needs words (water, toilet, nurse…) and adapt to the user. Manage them with
-`python prediction_tool.py` (`stats`, `train messages.txt`, `forget WORD`, `reset`, `simulate`).
-
-Everything is stored in the `data/` folder, on your computer:
+Everything stays in the `data/` folder. Camera images are processed in memory and never saved.
 
 | File | What it holds |
 |---|---|
 | `calibration.json` | the gaze calibration numbers |
 | `phrases.json` | your quick phrases |
 | `speech_settings.json` | chosen voice and speed |
-| `personal_model.json` | **words and sentences you spoke** (off with `--no-learning`, wipe with `prediction_tool.py reset`) |
+| `personal_model.json` | **words and sentences you spoke** (switch off with `--no-learning`, wipe with `prediction_tool.py reset`) |
 | `voices/` | cloned-voice recordings and the consent record |
 | `logs/` | session logs: timings and counts only, **not** typed text unless you use `--log-text` |
+| `xtts_license_accepted` | marks that the voice-model licence was accepted |
 
 Nothing is sent anywhere. The only internet use is installing packages and the one-time voice-model download.
 
 ## Evaluation
+Each session writes a log (`--no-log` to disable). `python eval_tool.py summary` shows speed (WPM), key presses per
+character, keystrokes saved by prediction, correction rate, gaze availability and scanning use; `summary --all`,
+`export results.csv --all`, `list`, `prune --days 30`, `delete --all` are also available.
+**Copy-typing study:** `python keyboard_app.py --study 10 --label P1` shows 10 phrases one by one (SPEAK submits,
+nothing is spoken) and prints speed and error rate at the end (`--study-file` for your own phrases).
 
-Each session writes a log. `python eval_tool.py summary` prints speed (WPM), key presses per character, keystrokes saved by
-prediction, correction rate, gaze availability and scanning use; `summary --all`, `export results.csv --all`, `list`,
-`prune --days 30` and `delete --all` are also available.
-
-**Copy-typing study:** `python keyboard_app.py --study 10 --label P1` shows 10 phrases one by one (SPEAK submits, nothing is
-spoken) and prints speed and error rate (minimum string distance) at the end. Use `--study-file` for your own phrases.
-
-## Configuration
-
-Settings live in [`config.py`](config.py): `GazeConfig` (blink threshold `ear_closed`, pause delays, smoothing, calibration
-layout, blink and scanning timing) and `UIConfig` (dwell times, safety dwell times, scan settings, suggestion slots). The
-suggestion model's parameters are in `prediction/model.py` (`ModelParams`).
-
-## Project structure
-
-```
-keyboard_app.py          the keyboard (main program)         main.py            gaze-only demo and shared screens
-voice_tool.py            list / test / clone voices          prediction_tool.py manage learned suggestions
-eval_tool.py             session metrics and export          check_setup.py     self-check for a new computer
-start.bat / start.sh     launchers                           config.py          all settings
-gaze/         camera, landmarks, features, calibration, drift, smoothing, presence (pause), camera overlay
-ui/           keyboard layouts, dwell selection, renderer, app logic
-speech/       system voices (worker process), cloned voices (XTTS-v2), playback
-prediction/   learning word and sentence suggestions
-inputs/       blink detector and row-column scanner
-evaluation/   event log, metrics, copy-typing study
-tests/        137 tests (no camera or sound card needed)
-```
-
-## Development
-
-```bash
-pip install -r requirements.txt
-python -m pytest -q          # one test needs scikit-image and is skipped without it
-```
-
-The tests use a simulated eye, fake webcams and fake speech workers, so they run on any machine. Real-world behaviour
-(calibration accuracy, blink thresholds, audio, voice cloning) must be checked on hardware; see the checklist.
+## Tuning (`config.py`)
+`GazeConfig`: `ear_closed` (blink threshold; raise for narrow eyes), `yaw_limit`, the `*_grace_s` pause delays,
+`smoothing_level`, `calib_points`, `frame_width/height`, `blink_*`. `UIConfig`: `dwell_s`, `key_size`, `snap`, safety dwell times,
+`scan_*`, `suggestions`. Suggestion model: `prediction/model.py` `ModelParams`.
 
 ## Troubleshooting
+* **start.bat closes at once or shows an error:** it now pauses so you can read it. Run `check_setup.bat`. The most common
+  causes are Python 3.13 or newer (install 3.12) and no internet during the first install.
+* **Speech stops after the first sentence / SPEAK or phrases silent:** every sentence now runs in its own process, so this
+  should not happen. If it does, look at `data/speech_errors.log` and run `check_setup.bat`.
+* **Cannot open the camera:** close other apps using it, try `--camera 1`.
+* **"Face not detected":** more even light on the face (no window behind you), camera at eye level, 50-70 cm away.
+* **Dot is inaccurate:** watch the camera window, recalibrate (`c`) or press `a` for a quick accuracy re-check, keep your head still, and read the error shown at the end of calibration. If only the TOP of the screen is off, tilt the screen back or lower it a little so you look slightly DOWN at the middle: looking up makes the upper eyelid cover the iris.
+* **Pointer shaky:** press `]` for a steadier pointer, use fullscreen, make sure the room is evenly lit, and keep the camera at eye level.
+* **No sound / no voices:** Linux needs `espeak-ng`; test with `voice_tool.py say "Hello"`. Cloned voices need `libportaudio2` on Linux.
+* **Fullscreen problems:** use `--windowed`.
+* **Blink clicks fire by accident or never:** adjust `ear_closed` and `blink_select_min_s` in `config.py`.
 
-- **`start.bat` closes or shows an error:** it pauses so you can read the message. Run `check_setup.bat`. The usual causes are Python 3.13 or newer (install 3.12) or no internet during the first install.
-- **Cannot open the camera:** close Zoom, Teams and the Camera app, allow camera access (Windows: Settings → Privacy → Camera), or try `--camera 1`.
-- **"Face not detected":** put even light on your face (no window behind you), the camera at eye level, 50–70 cm away. The camera window shows hints.
-- **The dot is inaccurate:** recalibrate with `c` (or `--grid 7x5`), keep your head still, and read the measured accuracy shown at the end of calibration.
-- **No sound or voices:** on Linux install `espeak-ng`; run `python voice_tool.py say "Hello"`. Errors are logged to `data/speech_errors.log`.
-- **Fullscreen problems:** use `--windowed`.
-- **Blink clicks fire by accident or never:** adjust `ear_closed` and `blink_select_min_s` in `config.py`.
+## Project layout
+`gaze/` camera, landmarks, calibration, drift, smoothing, off-screen pause, camera overlay window | `ui/` keyboard, layouts, dwell, renderer, app
+| `speech/` voices, cloning, playback | `prediction/` learning suggestions | `inputs/` blink detector, scanning |
+`evaluation/` logging, metrics, study | tools: `keyboard_app.py`, `main.py` (gaze demo), `check_setup.py`, `voice_tool.py`,
+`prediction_tool.py`, `eval_tool.py` | `tests/` (run `python -m pytest -q`; no camera or sound card needed).
 
-## Known limitations and roadmap
-
-- Webcam gaze is typically 1–3 cm accurate, so keys are large; real accuracy depends on the webcam, light and head stability.
-- English only on screen and in suggestions (the built-in fonts cannot draw Bangla; XTTS-v2 has no Bangla voice).
-- SOS sounds a local alarm only; there is no caregiver notification yet.
-- Ideas for later: other scripts and languages, caregiver alerts, an adaptive per-user blink threshold, multiple user profiles,
-  an on-screen settings panel, lighter neural voices, faster scanning layouts, a packaged Windows installer.
-
-
-## Third-party software and licences
-
-MediaPipe (Apache-2.0) for face and iris landmarks, OpenCV, NumPy, pyttsx3 for system voices and wordfreq for the base
-vocabulary (its word-list data is CC BY-SA). The optional cloned voices use Coqui XTTS-v2, whose model licence allows
-**non-commercial use only**. Please check each package's licence before redistributing.
-
-
+## Known limits
+* Webcam gaze is typically 1-3 cm accurate: keys are large for that reason. Real accuracy is untested.
+* English only on screen and in suggestions (OpenCV fonts cannot draw Bangla; XTTS has no Bangla voice).
+* SOS sounds an alarm on this computer only; there is no caregiver notification yet.
+* Real audio, cloned-voice generation, Windows speech/camera behaviour and blink detection are unverified on hardware.
+* Third-party: MediaPipe (Apache-2.0), Coqui XTTS-v2 model (non-commercial CPML), wordfreq (word list data CC BY-SA).

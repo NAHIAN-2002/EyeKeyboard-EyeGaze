@@ -1,0 +1,6 @@
+{"event": "session_start", "t": 662888.859, "label": "", "wall": "2026-11-23 17:34:22", "log_text": false, "input_mode": "dwell", "dwell_s": 1.0, "scan_interval_s": 1.2, "blink_style": "long", "study": 0, "mock": false, "learning": true}
+{"event": "tracking", "t": 662893.64, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 662896.328, "enabled": true, "reason": "ok"}
+{"event": "mode", "t": 662898.234, "mode": "phrases"}
+{"event": "key", "t": 662898.234, "id": "phrases", "action": "mode:phrases", "text_len": 0}
+{"event": "session_end", "t": 662900.14}

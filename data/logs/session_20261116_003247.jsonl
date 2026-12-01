@@ -1,0 +1,78 @@
+{"event": "session_start", "t": 2670589.562, "label": "", "wall": "2026-11-16 00:32:47", "log_text": false, "input_mode": "dwell", "dwell_s": 1.0, "scan_interval_s": 1.2, "blink_style": "long", "study": 0, "mock": false, "learning": true}
+{"event": "tracking", "t": 2670590.265, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 2670591.921, "enabled": true, "reason": "ok"}
+{"event": "tracking", "t": 2670595.062, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 2670596.078, "enabled": true, "reason": "ok"}
+{"event": "tracking", "t": 2670609.265, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 2670613.812, "enabled": true, "reason": "ok"}
+{"event": "tracking", "t": 2670617.687, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 2670620.546, "enabled": true, "reason": "ok"}
+{"event": "key", "t": 2670634.906, "id": "c110", "action": "char:n", "text_len": 1}
+{"event": "key", "t": 2670638.5, "id": "c105", "action": "char:i", "text_len": 2}
+{"event": "key", "t": 2670642.296, "id": "c108", "action": "char:l", "text_len": 3}
+{"event": "key", "t": 2670644.296, "id": "c111", "action": "char:o", "text_len": 4}
+{"event": "key", "t": 2670648.906, "id": "c121", "action": "char:y", "text_len": 5}
+{"event": "tracking", "t": 2670650.968, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 2670655.375, "enabled": true, "reason": "ok"}
+{"event": "tracking", "t": 2670656.843, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 2670660.375, "enabled": true, "reason": "ok"}
+{"event": "speak", "t": 2670664.375, "chars": 5, "source": "typed"}
+{"event": "key", "t": 2670664.375, "id": "speak", "action": "speak", "text_len": 5}
+{"event": "tracking", "t": 2670667.984, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 2670671.312, "enabled": true, "reason": "ok"}
+{"event": "mode", "t": 2670674.25, "mode": "phrases"}
+{"event": "key", "t": 2670674.25, "id": "phrases", "action": "mode:phrases", "text_len": 5}
+{"event": "speak", "t": 2670679.125, "chars": 9, "source": "phrase"}
+{"event": "key", "t": 2670679.125, "id": "p2", "action": "phrase:2", "text_len": 5}
+{"event": "speak", "t": 2670682.859, "chars": 14, "source": "phrase"}
+{"event": "key", "t": 2670682.859, "id": "p10", "action": "phrase:10", "text_len": 5}
+{"event": "tracking", "t": 2670685.0, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 2670686.718, "enabled": true, "reason": "ok"}
+{"event": "speak", "t": 2670691.125, "chars": 7, "source": "phrase"}
+{"event": "key", "t": 2670691.125, "id": "p4", "action": "phrase:4", "text_len": 5}
+{"event": "mode", "t": 2670697.937, "mode": "voices"}
+{"event": "key", "t": 2670697.937, "id": "voice", "action": "mode:voices", "text_len": 5}
+{"event": "voice", "t": 2670701.875, "id": "sys:HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Speech\\Voices\\Tokens\\TTS_MS_EN-US_ZIRA_11.0"}
+{"event": "key", "t": 2670701.875, "id": "v1", "action": "voice:1", "text_len": 5}
+{"event": "tracking", "t": 2670707.75, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 2670709.265, "enabled": true, "reason": "ok"}
+{"event": "tracking", "t": 2670710.671, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 2670713.343, "enabled": true, "reason": "ok"}
+{"event": "voice", "t": 2670717.75, "id": "sys:HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Speech\\Voices\\Tokens\\TTS_MS_EN-GB_HAZEL_11.0"}
+{"event": "key", "t": 2670717.75, "id": "v0", "action": "voice:0", "text_len": 5}
+{"event": "voice", "t": 2670721.015, "id": "sys:HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Speech\\Voices\\Tokens\\TTS_MS_EN-US_ZIRA_11.0"}
+{"event": "key", "t": 2670721.015, "id": "v1", "action": "voice:1", "text_len": 5}
+{"event": "tracking", "t": 2670723.078, "enabled": false, "reason": "head_turned"}
+{"event": "tracking", "t": 2670725.89, "enabled": true, "reason": "ok"}
+{"event": "mode", "t": 2670730.421, "mode": "phrases"}
+{"event": "key", "t": 2670730.421, "id": "back_ph", "action": "mode:phrases", "text_len": 5}
+{"event": "speak", "t": 2670736.5, "chars": 6, "source": "phrase"}
+{"event": "key", "t": 2670736.5, "id": "p3", "action": "phrase:3", "text_len": 5}
+{"event": "speak", "t": 2670738.75, "chars": 17, "source": "phrase"}
+{"event": "key", "t": 2670738.75, "id": "p7", "action": "phrase:7", "text_len": 5}
+{"event": "speak", "t": 2670740.906, "chars": 10, "source": "phrase"}
+{"event": "key", "t": 2670740.906, "id": "p8", "action": "phrase:8", "text_len": 5}
+{"event": "speak", "t": 2670745.031, "chars": 10, "source": "repeat"}
+{"event": "key", "t": 2670745.031, "id": "repeat", "action": "repeat", "text_len": 5}
+{"event": "tracking", "t": 2670755.046, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 2670759.515, "enabled": true, "reason": "ok"}
+{"event": "tracking", "t": 2670767.046, "enabled": false, "reason": "eyes_closed"}
+{"event": "tracking", "t": 2670770.703, "enabled": true, "reason": "ok"}
+{"event": "tracking", "t": 2670773.187, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 2670774.515, "enabled": true, "reason": "ok"}
+{"event": "tracking", "t": 2670775.593, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 2670777.062, "enabled": true, "reason": "ok"}
+{"event": "speak", "t": 2670779.453, "chars": 14, "source": "phrase"}
+{"event": "key", "t": 2670779.453, "id": "p11", "action": "phrase:11", "text_len": 5}
+{"event": "sos", "t": 2670784.718}
+{"event": "key", "t": 2670784.718, "id": "sos", "action": "sos", "text_len": 5}
+{"event": "tracking", "t": 2670788.046, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 2670789.062, "enabled": true, "reason": "ok"}
+{"event": "sos_cancel", "t": 2670791.796}
+{"event": "key", "t": 2670791.796, "id": "cancel_alert", "action": "cancel_alert", "text_len": 5}
+{"event": "tracking", "t": 2670794.718, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 2670797.14, "enabled": true, "reason": "ok"}
+{"event": "tracking", "t": 2670800.343, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 2670813.203, "enabled": true, "reason": "ok"}
+{"event": "key", "t": 2670845.968, "id": "c121", "action": "char:y", "text_len": 6}
+{"event": "session_end", "t": 2670868.25}

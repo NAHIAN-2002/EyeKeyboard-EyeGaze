@@ -25,7 +25,7 @@ def test_gaze_to_keypress_pipeline():
 
     t = look_at_key("c103", 1.5, 0.0)          # 'g'
     assert app.state.text == "G"
-    t = look_at_key("speak", 1.6, t + 0.5)
+    t = look_at_key("speak", 2.6, t + 0.5)           # the smoothed pointer needs ~0.3 s to arrive
     assert svc.spoken == ["G"]
 
     # looking off-screen pauses input: nothing is typed while "away"

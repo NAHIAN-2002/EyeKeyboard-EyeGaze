@@ -1,0 +1,46 @@
+{"event": "session_start", "t": 2669727.531, "label": "", "wall": "2026-11-16 00:18:25", "log_text": false, "input_mode": "dwell", "dwell_s": 1.0, "scan_interval_s": 1.2, "blink_style": "long", "study": 0, "mock": false, "learning": true}
+{"event": "tracking", "t": 2669728.828, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 2669738.64, "enabled": true, "reason": "ok"}
+{"event": "suggestion", "t": 2669742.375, "kind": "word", "chars": 2}
+{"event": "key", "t": 2669742.375, "id": "s0", "action": "suggest:0", "text_len": 3}
+{"event": "tracking", "t": 2669752.453, "enabled": false, "reason": "head_turned"}
+{"event": "tracking", "t": 2669754.39, "enabled": true, "reason": "ok"}
+{"event": "key", "t": 2669760.781, "id": "space", "action": "space", "text_len": 3}
+{"event": "tracking", "t": 2669887.078, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 2669891.875, "enabled": true, "reason": "ok"}
+{"event": "key", "t": 2669894.062, "id": "space", "action": "space", "text_len": 3}
+{"event": "key", "t": 2669895.531, "id": "undo", "action": "undo", "text_len": 0}
+{"event": "key", "t": 2669917.546, "id": "clear", "action": "clear", "text_len": 0}
+{"event": "tracking", "t": 2669918.875, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 2669926.828, "enabled": true, "reason": "ok"}
+{"event": "key", "t": 2669934.375, "id": "c106", "action": "char:j", "text_len": 1}
+{"event": "key", "t": 2669936.765, "id": "c104", "action": "char:h", "text_len": 2}
+{"event": "key", "t": 2669947.625, "id": "c120", "action": "char:x", "text_len": 3}
+{"event": "key", "t": 2669949.843, "id": "c121", "action": "char:y", "text_len": 4}
+{"event": "key", "t": 2669951.171, "id": "c116", "action": "char:t", "text_len": 5}
+{"event": "key", "t": 2669954.296, "id": "clear", "action": "clear", "text_len": 0}
+{"event": "mode", "t": 2669956.781, "mode": "phrases"}
+{"event": "key", "t": 2669956.781, "id": "phrases", "action": "mode:phrases", "text_len": 0}
+{"event": "tracking", "t": 2669959.25, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 2669962.64, "enabled": true, "reason": "ok"}
+{"event": "mode", "t": 2669964.656, "mode": "letters"}
+{"event": "key", "t": 2669964.656, "id": "back_kb", "action": "mode:letters", "text_len": 0}
+{"event": "tracking", "t": 2669976.468, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 2669977.39, "enabled": true, "reason": "ok"}
+{"event": "key", "t": 2669985.796, "id": "c97", "action": "char:a", "text_len": 1}
+{"event": "key", "t": 2669987.062, "id": "c115", "action": "char:s", "text_len": 2}
+{"event": "key", "t": 2669988.593, "id": "c100", "action": "char:d", "text_len": 3}
+{"event": "key", "t": 2669990.468, "id": "c104", "action": "char:h", "text_len": 4}
+{"event": "key", "t": 2669995.468, "id": "clear", "action": "clear", "text_len": 0}
+{"event": "tracking", "t": 2670000.0, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 2670003.937, "enabled": true, "reason": "ok"}
+{"event": "suggestion", "t": 2670007.015, "kind": "word", "chars": 1}
+{"event": "key", "t": 2670007.015, "id": "s3", "action": "suggest:3", "text_len": 2}
+{"event": "key", "t": 2670010.015, "id": "c107", "action": "char:k", "text_len": 3}
+{"event": "tracking", "t": 2670014.421, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 2670016.625, "enabled": true, "reason": "ok"}
+{"event": "key", "t": 2670021.281, "id": "c104", "action": "char:h", "text_len": 4}
+{"event": "key", "t": 2670033.031, "id": "delword", "action": "delword", "text_len": 2}
+{"event": "key", "t": 2670037.765, "id": "c110", "action": "char:n", "text_len": 3}
+{"event": "tracking", "t": 2670050.515, "enabled": false, "reason": "off_screen"}
+{"event": "session_end", "t": 2670051.046}

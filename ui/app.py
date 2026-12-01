@@ -302,6 +302,26 @@ class KeyboardApp:
         self._say("Study complete - thank you!" if study.finished else f"Submitted ({study.done}/{len(study.phrases)})", now)
 
     # ---------- caregiver controls (keyboard shortcuts in the runner) ----------
+    def say(self, text):
+        """Show a short message on screen (toast)."""
+        self._say(text, self.last_sample.t if self.last_sample else time.monotonic())
+
+    def set_key_size(self, size):
+        from .layout import KEY_SIZES
+        if size not in KEY_SIZES or size == self.ui.key_size:
+            return self.ui.key_size
+        self.ui.key_size = size
+        self.dwell.reset()
+        self.scanner.reset()
+        self.state._bump()
+        self.say(f"Key size: {size}")
+        self._emit("key_size", t=self.last_sample.t if self.last_sample else 0.0, size=size)
+        return size
+
+    def cycle_key_size(self):
+        from .layout import KEY_SIZES
+        return self.set_key_size(KEY_SIZES[(KEY_SIZES.index(self.ui.key_size) + 1) % len(KEY_SIZES)])
+
     def adjust_dwell(self, delta):
         """Positive = slower. Dwell time (gaze mode) is clamped to 0.5x-3x; in scan mode this changes the scan step."""
         if self.input_mode == "scan":

@@ -39,9 +39,7 @@ def fake_vec(nx, ny, rng=None, ear=0.30):
 
 def run_calibration(cfg, seed=0):
     rng = np.random.default_rng(seed)
-    sess = CalibrationSession(grid=cfg.calib_grid, margin=cfg.calib_margin, settle_s=cfg.calib_settle_s,
-                              collect_s=cfg.calib_collect_s, min_samples=cfg.calib_min_samples,
-                              n_validation=cfg.calib_validation)
+    sess = CalibrationSession.from_config(cfg)
     t = 0.0
     for _ in range(20000):
         if sess.done:
@@ -49,7 +47,7 @@ def run_calibration(cfg, seed=0):
         sess.add_sample(t, fake_vec(*sess.target, rng))
         t += DT
     assert sess.done
-    return sess.fit(cfg.screen_width, cfg.screen_height, cfg.ridge_alpha)
+    return sess.fit(cfg.screen_width, cfg.screen_height)
 
 
 # ---------------------------------------------------------------- features

@@ -7,7 +7,7 @@ from typing import Optional
 import cv2
 import numpy as np
 
-from .filters import OneEuroFilter
+from .stabilizer import make_stabilizer
 from .presence import PresenceMonitor
 
 
@@ -37,8 +37,9 @@ class GazeTracker:
         self.last_sample = None
         self._cap = None
         self.camera_info = None      # (backend name, width, height) once the camera is open
-        self._fx = OneEuroFilter(cfg.filter_min_cutoff, cfg.filter_beta, cfg.filter_d_cutoff)
-        self._fy = OneEuroFilter(cfg.filter_min_cutoff, cfg.filter_beta, cfg.filter_d_cutoff)
+        self.smoothing_level = cfg.smoothing_level
+        self._stab = make_stabilizer(self.smoothing_level, cfg.screen_width)
+        self._ear_ref = None         # typical open-eye openness (to spot half-closed eyes that bias the iris reading)
         self._last = (cfg.screen_width / 2.0, cfg.screen_height / 2.0)
         self._last_raw = self._last
 
@@ -116,8 +117,13 @@ class GazeTracker:
 
     # ---------- core logic (camera independent, easy to test) ----------
     def _reset_filters(self):
-        self._fx.reset()
-        self._fy.reset()
+        self._stab.reset()
+
+    def set_smoothing(self, level):
+        """1 = most direct ... 5 = steadiest. Returns the level actually set."""
+        self.smoothing_level = min(max(int(level), 1), 5)
+        self._stab = make_stabilizer(self.smoothing_level, self.cfg.screen_width)
+        return self.smoothing_level
 
     def update(self, t, feats):
         self.last_sample = self._update(t, feats)
@@ -136,8 +142,11 @@ class GazeTracker:
                               enabled, reason, self.calibrated, None)
 
         closed = feats.ear < cfg.ear_closed
+        if not closed:                                    # half-closed eyes (mid-blink, squint) misplace the iris
+            self._ear_ref = feats.ear if self._ear_ref is None else 0.97 * self._ear_ref + 0.03 * feats.ear
+        partial = (not closed) and self._ear_ref is not None and feats.ear < 0.72 * self._ear_ref
         norm = None
-        if self.calibrated and not closed:
+        if self.calibrated and not closed and not partial:
             norm = self.calibration.predict(feats.vector)
             self._last_raw = tuple(norm * scale)
 
@@ -145,8 +154,9 @@ class GazeTracker:
         if not enabled:
             self._reset_filters()
         elif norm is not None:
-            x = float(np.clip(self._fx(self._last_raw[0], t), 0, W - 1))
-            y = float(np.clip(self._fy(self._last_raw[1], t), 0, H - 1))
+            sx, sy = self._stab(self._last_raw[0], self._last_raw[1], t)
+            x = float(np.clip(sx, 0, W - 1))
+            y = float(np.clip(sy, 0, H - 1))
             self._last = (x, y)             # during a blink we simply hold the last point
         return GazeSample(t, *self._last, *self._last_raw, True, bool(closed),
                           enabled, reason, self.calibrated, float(feats.ear))

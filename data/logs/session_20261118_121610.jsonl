@@ -1,0 +1,12 @@
+{"event": "session_start", "t": 211793.89, "label": "", "wall": "2026-11-18 12:16:10", "log_text": false, "input_mode": "dwell", "dwell_s": 1.0, "scan_interval_s": 1.2, "blink_style": "long", "study": 0, "mock": false, "learning": true}
+{"event": "key", "t": 211800.859, "id": "c104", "action": "char:h", "text_len": 1}
+{"event": "key", "t": 211803.078, "id": "c101", "action": "char:e", "text_len": 2}
+{"event": "key", "t": 211807.375, "id": "c108", "action": "char:l", "text_len": 3}
+{"event": "key", "t": 211810.562, "id": "c107", "action": "char:k", "text_len": 4}
+{"event": "tracking", "t": 211815.078, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 211817.671, "enabled": true, "reason": "ok"}
+{"event": "key", "t": 211820.078, "id": "space", "action": "space", "text_len": 5}
+{"event": "key", "t": 211824.765, "id": "space", "action": "space", "text_len": 5}
+{"event": "tracking", "t": 211826.265, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 211828.078, "enabled": true, "reason": "ok"}
+{"event": "session_end", "t": 211829.109}

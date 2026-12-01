@@ -7,7 +7,8 @@ Keys on the physical keyboard:
     Space / Enter  = the SWITCH ("select"; an external switch usually sends one of these)
     n / Tab        = "next" (step scanning, with --scan-step)
     m  gaze <-> scanning      two quick Space presses in gaze mode also start scanning
-    q / Esc  quit    c  recalibrate    d  drift correction (user looks at centre dot)    v  show/hide camera window
+    q / Esc  quit    c  recalibrate    a  quick accuracy re-check (corrects drift / top-of-screen error)
+    d  one-dot drift fix    v  show/hide camera window    k  bigger / smaller keys    [ ]  pointer less / more smoothing
     r  rest / wake   + / -  slower / faster (dwell time, or scan step in scanning mode)
     mock mode only:  o  simulate looking away    b  simulate a deliberate blink
 
@@ -23,8 +24,8 @@ import time
 
 import cv2
 
-from config import CALIBRATION_FILE, PHRASES_FILE, UIConfig
-from main import (WINDOW, add_common_args, build_config, calibration_screen, camera_update, drift_screen,
+from config import CALIBRATION_FILE, PHRASES_FILE, UIConfig, UserSettings
+from main import (WINDOW, accuracy_screen, add_common_args, build_config, calibration_screen, camera_update, drift_screen,
                   is_quit, key_pressed, open_source, setup_window, toggle_camera_view)
 from evaluation import (STUDY_PHRASES, EventLogger, StudySession, compute_metrics, format_summary, load_events,
                         load_phrases)
@@ -33,7 +34,7 @@ from speech import build_default_services
 from ui import ConsoleServices, KeyboardApp, PhraseBook
 
 
-def run(app, source, tracker, cfg):
+def run(app, source, tracker, cfg, settings):
     while True:
         sample = source.read()
         key = key_pressed()
@@ -49,6 +50,19 @@ def run(app, source, tracker, cfg):
             continue
         if key == ord("d") and tracker is not None and tracker.calibrated:
             drift_screen(tracker, cfg)
+            continue
+        if key == ord("a") and tracker is not None and tracker.calibrated:
+            accuracy_screen(tracker, cfg)
+            continue
+        if key in (ord("["), ord("]")) and hasattr(source, "set_smoothing"):
+            lvl = source.set_smoothing(source.smoothing_level + (1 if key == ord("]") else -1))
+            app.say(f"Pointer smoothing {lvl}/5 ({'direct' if lvl == 1 else 'steadiest' if lvl == 5 else 'balanced'})")
+            settings.smoothing = lvl
+            settings.save()
+            continue
+        if key == ord("k"):
+            settings.key_size = app.cycle_key_size()
+            settings.save()
             continue
         if key == ord("r"):
             if app.state.mode == "rest":
@@ -100,10 +114,11 @@ def main(argv=None):
     args = ap.parse_args(argv)
 
     cfg = build_config(args)
+    settings = UserSettings.load()
     if not 0.4 <= args.scan_interval <= 4.0:
         sys.exit("--scan-interval must be between 0.4 and 4 seconds")
     cfg.blink_style = args.blink_style
-    ui = UIConfig(auto_rest_s=args.auto_rest, input_mode=args.input, scan_interval_s=args.scan_interval,
+    ui = UIConfig(key_size=args.keys or settings.key_size, auto_rest_s=args.auto_rest, input_mode=args.input, scan_interval_s=args.scan_interval,
                   scan_auto=not args.scan_step)
     if args.dwell is not None:
         if not 0.3 <= args.dwell <= 5.0:
@@ -137,7 +152,7 @@ def main(argv=None):
             except (OSError, ValueError) as e:
                 sys.exit(f"Cannot use the study phrases: {e}")
             app.start_study(StudySession(pool, count=args.study), time.monotonic())
-        run(app, source, tracker, cfg)
+        run(app, source, tracker, cfg, settings)
     finally:
         if logger is not None:
             logger.close()

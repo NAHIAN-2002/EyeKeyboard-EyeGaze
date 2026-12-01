@@ -101,7 +101,14 @@ class CameraView:
         if now - self._last < 1.0 / self.max_fps:
             return
         self._last = now
-        cv2.imshow(self.name, self.render(frame, feats, sample, target, note))
+        out = self.render(frame, feats, sample, target, note)
+        if out.shape[0] != self.size[1]:                  # first frame tells us the camera's aspect ratio
+            self.size = (self.size[0], out.shape[0])
+            try:
+                cv2.resizeWindow(self.name, *self.size)
+            except cv2.error:
+                pass
+        cv2.imshow(self.name, out)
         try:                                              # the user closed the window with its X button
             if cv2.getWindowProperty(self.name, cv2.WND_PROP_VISIBLE) < 1:
                 self.enabled = False
@@ -110,7 +117,8 @@ class CameraView:
 
     # ---------- drawing ----------
     def render(self, frame, feats=None, sample=None, target=None, note=""):
-        out_w, out_h = self.size
+        out_w = self.size[0]
+        out_h = int(round(out_w * frame.shape[0] / frame.shape[1]))          # keep the camera's own aspect ratio
         img = cv2.resize(frame, (out_w, out_h))
         if self.mirror:
             img = cv2.flip(img, 1)

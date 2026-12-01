@@ -1,0 +1,28 @@
+{"event": "session_start", "t": 663016.968, "label": "", "wall": "2026-11-23 17:36:30", "log_text": false, "input_mode": "dwell", "dwell_s": 1.0, "scan_interval_s": 1.2, "blink_style": "long", "study": 0, "mock": false, "learning": true}
+{"event": "key", "t": 663020.718, "id": "c113", "action": "char:q", "text_len": 1}
+{"event": "key", "t": 663027.125, "id": "c112", "action": "char:p", "text_len": 2}
+{"event": "tracking", "t": 663033.14, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 663034.64, "enabled": true, "reason": "ok"}
+{"event": "key", "t": 663037.14, "id": "c97", "action": "char:a", "text_len": 3}
+{"event": "key", "t": 663051.14, "id": "c63", "action": "char:?", "text_len": 5}
+{"event": "key", "t": 663064.031, "id": "c98", "action": "char:b", "text_len": 6}
+{"event": "mode", "t": 663076.218, "mode": "phrases"}
+{"event": "key", "t": 663076.218, "id": "phrases", "action": "mode:phrases", "text_len": 6}
+{"event": "mode", "t": 663080.937, "mode": "letters"}
+{"event": "key", "t": 663080.937, "id": "back_kb", "action": "mode:letters", "text_len": 6}
+{"event": "key", "t": 663115.218, "id": "back", "action": "back", "text_len": 5}
+{"event": "key", "t": 663115.921, "id": "back", "action": "back", "text_len": 3}
+{"event": "key", "t": 663116.531, "id": "back", "action": "back", "text_len": 2}
+{"event": "key", "t": 663117.125, "id": "back", "action": "back", "text_len": 1}
+{"event": "key", "t": 663117.812, "id": "back", "action": "back", "text_len": 0}
+{"event": "key", "t": 663118.421, "id": "back", "action": "back", "text_len": 0}
+{"event": "suggestion", "t": 663126.906, "kind": "word", "chars": 1}
+{"event": "key", "t": 663126.906, "id": "s0", "action": "suggest:0", "text_len": 2}
+{"event": "key", "t": 663132.718, "id": "back", "action": "back", "text_len": 1}
+{"event": "tracking", "t": 663132.828, "enabled": false, "reason": "off_screen"}
+{"event": "tracking", "t": 663133.828, "enabled": true, "reason": "ok"}
+{"event": "key", "t": 663136.312, "id": "back", "action": "back", "text_len": 0}
+{"event": "key", "t": 663137.015, "id": "back", "action": "back", "text_len": 0}
+{"event": "key", "t": 663139.218, "id": "c97", "action": "char:a", "text_len": 1}
+{"event": "key", "t": 663149.609, "id": "c109", "action": "char:m", "text_len": 2}
+{"event": "session_end", "t": 663153.015}

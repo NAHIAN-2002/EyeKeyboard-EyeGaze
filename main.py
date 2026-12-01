@@ -13,7 +13,7 @@ import time
 import cv2
 import numpy as np
 
-from config import CALIBRATION_FILE, GazeConfig
+from config import CALIBRATION_FILE, GazeConfig, UserSettings
 from gaze import (Calibration, CalibrationSession, CameraView, GazeTracker, MockGazeSource, REASON_TEXT,
                   face_guidance)
 
@@ -95,10 +95,12 @@ def ready_screen(tracker, cfg):
             else:
                 steady = None
         put_text(canvas, "Eye calibration", (W // 2, int(H * 0.14)), 1.6, WHITE, 3, center=True)
+        n_cal = CalibrationSession.from_config(cfg).n_cal
         lines = ["Sit about 60 cm from the screen, with light on your face.",
                  "Keep your head still and look at each dot until it moves.",
-                 "There are about 30 dots, then 10 accuracy-check dots (roughly 2 minutes).",
-                 "Please look at the dots near the top of the screen too."]
+                 f"{n_cal} calibration dots, then {cfg.calib_validation} accuracy-check dots (about "
+                 f"{int((n_cal * 2.2 + cfg.calib_validation * 1.8) / 10) * 10 + 10} seconds).",
+                 "The accuracy check measures and corrects the remaining error - look at those dots carefully too."]
         for k, line in enumerate(lines):
             put_text(canvas, line, (W // 2, int(H * 0.28) + k * int(H * 0.06)), 0.9, GREY, 2, center=True)
         for k, (ok, text) in enumerate(items[:5]):
@@ -120,9 +122,7 @@ def calibration_screen(tracker, cfg):
     W, H = cfg.screen_width, cfg.screen_height
     if not ready_screen(tracker, cfg):
         return None
-    sess = CalibrationSession(grid=cfg.calib_grid, margin=cfg.calib_margin, settle_s=cfg.calib_settle_s,
-                              collect_s=cfg.calib_collect_s, min_samples=cfg.calib_min_samples,
-                              n_validation=cfg.calib_validation)
+    sess = CalibrationSession.from_config(cfg)
     tracker.calibration = None
     interim = False
     while not sess.done:
@@ -158,7 +158,7 @@ def calibration_screen(tracker, cfg):
             cv2.circle(canvas, (int(live.x), int(live.y)), 14, WHITE, 1, cv2.LINE_AA)
         i, n = sess.progress
         cv2.rectangle(canvas, (0, H - 8), (int(W * i / n), H), color, -1)
-        title = ("Accuracy check: just look at the dot" if check
+        title = ("Accuracy check: look at the dot" if check
                  else "Look at the dot and keep your head still")
         put_text(canvas, f"{title}   ({i + 1}/{n})", (W // 2, 60), 0.9, WHITE, 2, center=True)
         put_text(canvas, "Esc = cancel", (W // 2, H - 40), 0.7, GREY, 1, center=True)
@@ -169,7 +169,7 @@ def calibration_screen(tracker, cfg):
         if is_quit(key_pressed()):
             return None
     try:
-        cal = sess.fit(W, H)
+        cal = sess.fit(W, H, model=cfg.calib_model)
     except (ValueError, np.linalg.LinAlgError) as e:
         print("Calibration failed:", e)
         return None
@@ -177,16 +177,70 @@ def calibration_screen(tracker, cfg):
     return cal
 
 
-def _result_screen(cfg, cal):
-    err = cal.val_rmse_px if cal.val_rmse_px is not None else cal.cv_rmse_px
-    lines = ["Calibration complete", f"Measured accuracy: about {err:.0f} px  ({err / cfg.screen_width * 100:.1f}% of the screen width)"]
-    if cal.region_errors:
-        lines.append("   ".join(f"{k} {v:.0f}" for k, v in sorted(cal.region_errors.items())) + "  (px)")
+def _result_screen(cfg, cal, title="Calibration complete"):
+    lines = [title]
+    if cal.val_before_px is not None:
+        kind = {"none": "no correction needed", "offset": "shift corrected", "gain": "scale corrected",
+                "vquad": "scale and top-of-screen curve corrected"}.get(cal.correction.kind, cal.correction.kind)
+        lines.append(f"Accuracy test: error {cal.val_before_px:.0f} px  ->  about {cal.val_after_px:.0f} px   ({kind})")
+        if cal.region_after:
+            lines.append("after correction (px):  " + "   ".join(f"{k} {v:.0f}" for k, v in sorted(cal.region_after.items())))
+        err = cal.val_after_px
+    else:
+        err = cal.cv_rmse_px
+        lines.append(f"Estimated accuracy: about {err:.0f} px")
     if err > cfg.calib_ok_px:
         lines += ["Accuracy is low. Try: more even light, camera at eye level, keep your head still.",
-                  "Press c in the keyboard to calibrate again."]
-    _message(cfg, lines, 5.0)
-    print(f"Calibration: model degree {cal.degree}, measured accuracy {err:.0f} px, regions {cal.region_errors}")
+                  "Press a for a quick accuracy re-check, or c to calibrate again."]
+    _message(cfg, lines, 6.0)
+    print(f"Calibration: base model {cal.model}, correction {cal.correction.kind}, "
+          f"accuracy test {cal.val_before_px} -> {cal.val_after_px} px, regions {cal.region_after}")
+
+
+def accuracy_screen(tracker, cfg):
+    """Quick accuracy re-check: look at ~9 dots; the measured drift/top-of-screen error is corrected. No recalibration."""
+    W, H = cfg.screen_width, cfg.screen_height
+    cal = tracker.calibration
+    if cal is None:
+        return False
+    sess = CalibrationSession.from_config(cfg, only_check=True)
+    start = None
+    while not sess.done:
+        raw = tracker.read_raw()
+        canvas = np.zeros((H, W, 3), np.uint8)
+        t, live = 0.0, None
+        if raw is not None:
+            t, feats = raw
+            start = t if start is None else start
+            if t - start > 1.5 and feats is not None and feats.ear >= cfg.ear_closed:
+                sess.add_sample(t, feats.vector)
+            live = tracker.update(t, feats)
+            camera_update(tracker, live, sess.target, f"Accuracy check {sess.progress[0] + 1}/{sess.progress[1]}")
+        if sess.done:
+            break
+        phase, frac = sess.phase(t)
+        tx, ty = sess.target
+        c = (int(tx * W), int(ty * H))
+        cv2.circle(canvas, c, int(34 - 20 * frac), CYAN, 3, cv2.LINE_AA)
+        cv2.circle(canvas, c, 4, WHITE, -1, cv2.LINE_AA)
+        if live is not None and live.input_enabled:
+            cv2.circle(canvas, (int(live.x), int(live.y)), 14, WHITE, 1, cv2.LINE_AA)
+        i, n = sess.progress
+        cv2.rectangle(canvas, (0, H - 8), (int(W * i / n), H), CYAN, -1)
+        put_text(canvas, f"Accuracy check: look at each dot   ({i + 1}/{n})", (W // 2, 60), 0.9, WHITE, 2, center=True)
+        put_text(canvas, "Esc = cancel", (W // 2, H - 40), 0.7, GREY, 1, center=True)
+        cv2.imshow(WINDOW, canvas)
+        if is_quit(key_pressed()):
+            return False
+    try:
+        sess.correct(cal)
+    except (ValueError, RuntimeError, np.linalg.LinAlgError) as e:
+        print("Accuracy check failed:", e)
+        return False
+    tracker.set_calibration(cal)
+    cal.save(CALIBRATION_FILE)
+    _result_screen(cfg, cal, "Accuracy check complete")
+    return True
 
 
 def drift_screen(tracker, cfg):
@@ -247,6 +301,13 @@ def live_view(source, tracker, cfg):
         if key == ord("v"):
             toggle_camera_view()
             continue
+        if key in (ord("["), ord("]")) and hasattr(source, "set_smoothing"):
+            lvl = source.set_smoothing(source.smoothing_level + (1 if key == ord("]") else -1))
+            print(f"Pointer smoothing level {lvl} (1 = direct ... 5 = steadiest)")
+            continue
+        if key == ord("a") and tracker is not None and tracker.calibrated:
+            accuracy_screen(tracker, cfg)
+            continue
         if key == ord("c") and tracker is not None:
             cal = calibration_screen(tracker, cfg)
             if cal is not None:
@@ -288,11 +349,17 @@ def add_common_args(ap):
     ap.add_argument("--mock", action="store_true", help="use the mouse instead of a webcam")
     ap.add_argument("--camera", type=int, default=0, help="camera index (default 0)")
     ap.add_argument("--screen", help="screen size, e.g. 1920x1080 (default: auto-detect)")
-    ap.add_argument("--grid", help="plain calibration grid COLSxROWS, e.g. 7x5 (default: 5x6 layout, denser at the top)")
+    ap.add_argument("--calib", type=int, choices=(9, 12, 20, 30), help="number of calibration dots (default 12; 9 = the classic 3x3)")
+    ap.add_argument("--grid", help="advanced: plain calibration grid COLSxROWS, e.g. 5x4")
+    ap.add_argument("--calib-model", choices=("classic", "auto"), default="classic",
+                    help="'auto' = experimental richer gaze model (default: classic)")
+    ap.add_argument("--smooth", type=int, choices=(1, 2, 3, 4, 5), help="pointer smoothing: 1 direct ... 2 default ... 5 steadiest")
+    ap.add_argument("--keys", choices=("normal", "large", "xlarge"), help="key size (default large)")
+    ap.add_argument("--resolution", help="camera resolution, e.g. 640x480 (default 1280x720: sharper iris, less jitter)")
     ap.add_argument("--recalibrate", action="store_true", help="ignore the saved calibration")
     ap.add_argument("--windowed", action="store_true", help="1280x720 window instead of fullscreen")
     ap.add_argument("--no-camera-window", action="store_true", help="do not open the separate camera/tracking window")
-    ap.add_argument("--quick-calib", action="store_true", help="short calibration: 3x3 dots, no accuracy check")
+    ap.add_argument("--quick-calib", action="store_true", help="shortest calibration: 9 dots, no accuracy check")
 
 
 def build_config(args):
@@ -305,8 +372,15 @@ def build_config(args):
         cfg.screen_width, cfg.screen_height = detect_screen_size()
     if args.grid:
         cfg.calib_grid = parse_pair(args.grid, "--grid")
+    if args.calib:
+        cfg.calib_points = args.calib
     if args.quick_calib:
-        cfg.calib_grid, cfg.calib_validation = (3, 3), 0
+        cfg.calib_points, cfg.calib_validation = 9, 0
+    cfg.calib_model = args.calib_model
+    settings = UserSettings.load()
+    cfg.smoothing_level = args.smooth or settings.smoothing
+    if args.resolution:
+        cfg.frame_width, cfg.frame_height = parse_pair(args.resolution, "--resolution")
     return cfg
 
 

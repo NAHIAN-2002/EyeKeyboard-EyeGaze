@@ -102,7 +102,7 @@ class Renderer:
         if layout.mode in ("letters", "symbols"):
             cv2.rectangle(img, (tx0, ty0), (tx1, ty1), (34, 34, 34), -1)
             h = ty1 - ty0
-            top, n_lines = ty0, 2
+            top, n_lines = ty0, getattr(layout, 'text_lines', 2)
             if state.banner:                                      # study mode: target phrase above the typed text
                 bscale = (h * 0.36) / self._ref_h
                 self._text(img, state.banner[:90], (tx0 + 20, ty0 + int(h * 0.38)), bscale, AMBER, 1)
